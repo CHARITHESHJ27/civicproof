@@ -1,47 +1,47 @@
 zerops:
-  - setup: backend
-    build:
-      base: python@3.12
-      os: ubuntu
-      buildCommands:
-        - python -m pip install --upgrade pip
-        - python -m pip install -r requirements.txt
-      deployFiles:
-        - ./backend
-        - ./storage
-        - ./requirements.txt
 
-    run:
-      base: python@3.12
-      os: ubuntu
-      ports:
-        - port: 8000
-          httpSupport: true
-      envVariables:
-        PORT: "8000"
-        DATABASE_URL: ${postgresql_connectionString}
-        REDIS_URL: redis://valkey:6379
-      start: python -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
+- setup: backend
+  build:
+    base: python@3.12
+    os: ubuntu
+    buildCommands:
+      - python -m pip install --upgrade pip
+      - python -m pip install -r requirements.txt
+    deployFiles:
+      - ./backend
+      - ./storage
+      - ./requirements.txt
 
-  - setup: nodejs
-    build:
-      base: nodejs@20
-      buildCommands:
-        - cd frontend
-        - npm install
-        - npm run build
-      deployFiles:
-        - ./frontend/.next
-        - ./frontend/node_modules
-        - ./frontend/package.json
-        - ./frontend/public
+  run:
+    base: python@3.12
+    os: ubuntu
+    ports:
+      - port: 8000
+        httpSupport: true
+    envVariables:
+      PORT: "8000"
+      DATABASE_URL: ${postgresql_connectionString}
+      REDIS_URL: redis://valkey:6379
+    start: python -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
 
-    run:
-      base: nodejs@20
-      ports:
-        - port: 3000
-          httpSupport: true
-      envVariables:
-        PORT: "3000"
-        NODE_ENV: production
-      start: cd frontend && npm start
+- setup: nodejs
+  build:
+    base: nodejs@20
+    buildCommands:
+      - cd frontend && npm install && npm run build
+    deployFiles:
+      - ./frontend/.next
+      - ./frontend/node_modules
+      - ./frontend/package.json
+      - ./frontend/public
+      - ./frontend/next.config.ts
+
+  run:
+    base: nodejs@20
+    ports:
+      - port: 3000
+        httpSupport: true
+    envVariables:
+      PORT: "3000"
+      NODE_ENV: production
+    start: cd frontend && npm start
