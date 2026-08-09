@@ -17,22 +17,19 @@ zerops:
       ports:
         - port: 8000
           httpSupport: true
-
       envVariables:
         PORT: "8000"
         DATABASE_URL: ${postgresql_connectionString}
         REDIS_URL: redis://valkey:6379
-
       start: python -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
 
-  - setup: frontend
+  - setup: nodejs
     build:
       base: nodejs@20
       buildCommands:
         - cd frontend
         - npm install
         - npm run build
-
       deployFiles:
         - ./frontend/.next
         - ./frontend/node_modules
@@ -44,9 +41,7 @@ zerops:
       ports:
         - port: 3000
           httpSupport: true
-
       envVariables:
         PORT: "3000"
         NODE_ENV: production
-
       start: cd frontend && npm start
