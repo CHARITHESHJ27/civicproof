@@ -1,0 +1,46 @@
+# Zerops Production Blueprint for CivicProof
+project:
+  name: civicproof
+
+services:
+  - hostname: backend
+    type: python@3.9
+    build:
+      base: python@3.9
+      buildCommands:
+        - apt-get update && apt-get install -y libgl1-mesa-glx libglib2.0-0
+        - pip install -r requirements.txt
+      deployFiles:
+        - backend
+        - storage
+        - requirements.txt
+    run:
+      start: uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
+      envVariables:
+        PORT: "8000"
+        SECRET_KEY: "civicproof-super-secret-production-key-2026-zerops"
+
+  - hostname: frontend
+    type: nodejs@20
+    build:
+      base: nodejs@20
+      buildCommands:
+        - cd frontend && npm install && npm run build
+      deployFiles:
+        - frontend/.next
+        - frontend/node_modules
+        - frontend/package.json
+        - frontend/public
+    run:
+      start: cd frontend && npm start
+      envVariables:
+        PORT: "3000"
+        NEXT_PUBLIC_API_URL: "http://backend:8000/api/v1"
+
+  - hostname: db
+    type: postgresql@16
+    mode: HA
+
+  - hostname: redis
+    type: redis@7.2
+    mode: HA

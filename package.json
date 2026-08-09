@@ -1,0 +1,25 @@
+{
+  "name": "civicproof",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Evidence-first civic infrastructure reporting & resolution verification platform",
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "start": "npm --prefix frontend run start",
+    "lint": "npm --prefix frontend run lint",
+    "backend:dev": "python3 -m uvicorn backend.app.main:app --reload --port 8000",
+    "backend:test": "python3 -m pytest backend/tests -v"
+  },
+  "keywords": [
+    "civicproof",
+    "nextjs",
+    "fastapi",
+    "opencv",
+    "road-damage",
+    "resolution-verification"
+  ],
+  "author": "CivicProof Engineering Team",
+  "license": "MIT"
+}
